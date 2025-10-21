@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cập nhật trạng thái đơn hàng</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .content { background-color: #f9f9f9; padding: 20px; border-radius: 5px; }
+        .footer { text-align: center; margin-top: 30px; color: #666; }
+        .status { font-weight: bold; color: #0066cc; }
+        .order-details { margin: 20px 0; padding: 15px; background-color: #fff; border: 1px solid #ddd; border-radius: 5px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h2>Cập nhật trạng thái đơn hàng #<span th:text="${orderId}">123</span></h2>
+    </div>
+
+    <div class="content">
+        <p>Xin chào <span th:text="${userName}">Khách hàng</span>,</p>
+        <p>Đơn hàng của bạn đã được cập nhật trạng thái:</p>
+
+        <div class="order-details">
+            <p>Từ: <span class="status" th:text="${oldStatus}">Chờ xác nhận</span></p>
+            <p>Thành: <span class="status" th:text="${newStatus}">Đã hủy</span></p>
+        </div>
+
+        <p>Chi tiết đơn hàng:</p>
+        <ul>
+            <li th:each="item : ${orderItems}">
+                <span th:text="${item.productName}">Sản phẩm A</span> x
+                <span th:text="${item.quantity}">1</span>
+            </li>
+        </ul>
+
+        <p>Tổng tiền: <strong th:text="${totalAmountFormatted}">1.000.000 VNĐ</strong></p>
+        <p>Địa chỉ giao hàng: <span th:text="${shippingAddress}">123 Đường ABC, Hà Nội</span></p>
+
+        <p>Nếu bạn có bất kỳ thắc mắc nào, vui lòng liên hệ với chúng tôi qua email hoặc số điện thoại.</p>
+    </div>
+
+    <div class="footer">
+        <p>Cảm ơn bạn đã mua hàng tại cửa hàng chúng tôi!</p>
+        <p>© 2024 Man Store. All rights reserved.</p>
+    </div>
+</div>
+</body>
+</html>

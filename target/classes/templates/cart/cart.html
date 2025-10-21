@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/header :: head"></head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="layout/header :: navbar"></div>
+    
+    <div class="container py-5">
+        <!-- Page Title -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="mb-3">Giỏ hàng</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Giỏ hàng</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Alert Messages -->
+        <div th:if="${success}" class="alert alert-success" role="alert">
+            <span th:text="${success}">Success message</span>
+        </div>
+        <div th:if="${error}" class="alert alert-danger" role="alert">
+            <span th:text="${error}">Error message</span>
+        </div>
+
+        <!-- Empty Cart -->
+        <div th:if="${#lists.isEmpty(cartItems)}" class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+            <h4>Giỏ hàng trống</h4>
+            <p class="text-muted">Hãy thêm sản phẩm vào giỏ hàng</p>
+            <a th:href="@{/products}" class="btn btn-primary mt-3">
+                <i class="fas fa-shopping-bag me-2"></i>Tiếp tục mua sắm
+            </a>
+        </div>
+
+        <!-- Cart Items -->
+        <div th:if="${not #lists.isEmpty(cartItems)}" class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-end">Đơn giá</th>
+                                        <th class="text-end">Thành tiền</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${cartItems}">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img th:src="@{'/uploads/' + ${item.productImage}}" 
+                                                     class="img-fluid rounded" 
+                                                     style="width: 64px; height: 64px; object-fit: cover;"
+                                                     th:alt="${item.productName}">
+                                                <div class="ms-3">
+                                                    <h6 class="mb-0">
+                                                        <a th:href="@{'/products/' + ${item.productId}}" 
+                                                           class="text-decoration-none text-dark"
+                                                           th:text="${item.productName}">Product name</a>
+                                                    </h6>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <form th:action="@{/cart/update}" method="post" class="d-flex justify-content-center align-items-center">
+                                                <input type="hidden" name="cartItemId" th:value="${item.id}">
+                                                <button type="submit" name="quantity" th:value="${item.quantity - 1}"
+                                                        class="btn btn-sm btn-outline-secondary"
+                                                        th:disabled="${item.quantity <= 1}">
+                                                    <i class="fas fa-minus"></i>
+                                                </button>
+                                                <span class="mx-2" th:text="${item.quantity}">1</span>
+                                                <button type="submit" name="quantity" th:value="${item.quantity + 1}"
+                                                        class="btn btn-sm btn-outline-secondary">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td class="text-end">
+                                            <span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span th:text="${#numbers.formatDecimal(item.subTotal, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <form th:action="@{/cart/remove}" method="post" class="d-inline">
+                                                <input type="hidden" name="cartItemId" th:value="${item.id}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="d-flex justify-content-between mt-3">
+                    <a th:href="@{/products}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-2"></i>Tiếp tục mua sắm
+                    </a>
+                    <form th:action="@{/cart/clear}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="fas fa-trash me-2"></i>Xóa giỏ hàng
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Tổng đơn hàng</h5>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Tạm tính:</span>
+                            <span th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Phí vận chuyển:</span>
+                            <span>20,000 đ</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-4">
+                            <strong>Tổng cộng:</strong>
+                            <strong class="text-primary" th:text="${#numbers.formatDecimal(totalAmount + 20000, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</strong>
+                        </div>
+                        <a th:href="@{/checkout}" class="btn btn-primary w-100">
+                            <i class="fas fa-lock me-2"></i>Tiến hành thanh toán
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="layout/footer :: footer"></div>
+</body>
+</html> 

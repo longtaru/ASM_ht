@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/header :: head">
+<!--    <style>-->
+<!--        .order-status {-->
+<!--            position: relative;-->
+<!--            padding: 0;-->
+<!--            margin: 0;-->
+<!--            width: 100%;-->
+<!--        }-->
+<!--        -->
+<!--        .order-status-step {-->
+<!--            position: relative;-->
+<!--            padding: 0 2rem; /* Increased padding from 1rem to 2rem */-->
+<!--            margin: 0 1rem; /* Added margin between steps */-->
+<!--        }-->
+<!--        -->
+<!--        .order-status-step::before {-->
+<!--            content: '';-->
+<!--            position: absolute;-->
+<!--            top: 2rem;-->
+<!--            left: 0;-->
+<!--            right: 0;-->
+<!--            height: 2px;-->
+<!--            background: #e9ecef;-->
+<!--            z-index: 1;-->
+<!--        }-->
+<!--        -->
+<!--        .order-status-step:first-child::before {-->
+<!--            left: 50%;-->
+<!--        }-->
+<!--        -->
+<!--        .order-status-step:last-child::before {-->
+<!--            right: 50%;-->
+<!--        }-->
+<!--        -->
+<!--        .order-status-icon {-->
+<!--            position: relative;-->
+<!--            z-index: 2;-->
+<!--            width: 4rem;-->
+<!--            height: 4rem;-->
+<!--            background: white;-->
+<!--            border: 2px solid #e9ecef;-->
+<!--            border-radius: 50%;-->
+<!--            display: flex;-->
+<!--            align-items: center;-->
+<!--            justify-content: center;-->
+<!--            margin: 0 auto 1rem;-->
+<!--            transition: all 0.3s ease;-->
+<!--        }-->
+<!--        -->
+<!--        .order-status-icon.active {-->
+<!--            border-color: #0d6efd;-->
+<!--            background: #0d6efd;-->
+<!--            color: white;-->
+<!--            box-shadow: 0 0 10px rgba(13, 110, 253, 0.3);-->
+<!--        }-->
+<!--        -->
+<!--        .order-status-icon.completed {-->
+<!--            border-color: #198754;-->
+<!--            background: #198754;-->
+<!--            color: white;-->
+<!--        }-->
+<!--        -->
+<!--        .order-status-step.completed::before {-->
+<!--            background: #198754;-->
+<!--        }-->
+<!--        -->
+<!--        .order-status-text {-->
+<!--            font-size: 0.875rem;-->
+<!--            text-align: center;-->
+<!--            color: #6c757d;-->
+<!--            white-space: nowrap; /* Prevent text wrapping */-->
+<!--        }-->
+<!--        -->
+<!--        .order-status-text.active {-->
+<!--            color: #0d6efd;-->
+<!--            font-weight: bold;-->
+<!--        }-->
+<!--        -->
+<!--        .order-status-text.completed {-->
+<!--            color: #198754;-->
+<!--            font-weight: bold;-->
+<!--        }-->
+
+<!--        /* Add media query for responsive spacing */-->
+<!--        @media (max-width: 768px) {-->
+<!--            .order-status-step {-->
+<!--                padding: 0 1rem;-->
+<!--                margin: 0 0.5rem;-->
+<!--            }-->
+<!--        }-->
+<!--    </style>-->
+
+</head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="layout/header :: navbar"></div>
+    
+    <div class="container py-5">
+        <!-- Page Title -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="mb-3">Chi tiết đơn hàng #<span th:text="${order.id}">123</span></h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/orders}">Đơn hàng</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Chi tiết đơn hàng</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Order Information -->
+            <div class="col-lg-8">
+                <!-- Order Items -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Sản phẩm</h5>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-end">Đơn giá</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${order.orderItems}">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img th:src="@{'/uploads/' + ${item.productImage}}"
+                                                     class="img-fluid rounded"
+                                                     style="width: 64px; height: 64px; object-fit: cover;"
+                                                     th:alt="${item.productName}">
+                                                <div class="ms-3">
+                                                    <h6 class="mb-0">
+                                                        <a th:href="@{/products/{id}(id=${item.productId})}"
+                                                           class="text-decoration-none text-dark"
+                                                           th:text="${item.productName}">Product name</a>
+                                                    </h6>
+                                                    <small class="text-muted" th:text="${item.productCategoryName}">Category</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center" th:text="${item.quantity}">1</td>
+                                        <td class="text-end">
+                                            <span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">0</span>đ
+                                        </td>
+                                        <td class="text-end">
+                                            <span th:text="${#numbers.formatDecimal(item.subTotal, 0, 'COMMA', 0, 'POINT')}">0</span>đ
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <!-- Payment Information -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Thanh toán</h5>
+                        <div class="mb-3">
+                            <p class="mb-2">Phương thức thanh toán:</p>
+                            <div class="d-flex align-items-center">
+                                <i th:if="${order.paymentMethod.name() == 'COD'}" class="fas fa-money-bill fa-2x me-2 text-success"></i>
+                                <i th:if="${order.paymentMethod.name() == 'VNPAY'}" class="fas fa-credit-card fa-2x me-2 text-primary"></i>
+                                <i th:if="${order.paymentMethod.name() != 'COD' and order.paymentMethod.name() != 'VNPAY'}" class="fas fa-question fa-2x me-2 text-muted"></i>
+                                <span th:if="${order.paymentMethod.name() == 'COD'}">Thanh toán khi nhận hàng</span>
+                                <span th:if="${order.paymentMethod.name() == 'VNPAY'}">Thanh toán qua VNPAY</span>
+                                <span th:if="${order.paymentMethod.name() != 'COD' and order.paymentMethod.name() != 'VNPAY'}">Không xác định</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="mb-2">Trạng thái thanh toán:</p>
+                            <span th:if="${order.paymentStatus.name() == 'PENDING'}" class="badge bg-warning">Chưa thanh toán</span>
+                            <span th:if="${order.paymentStatus.name() == 'PAID'}" class="badge bg-success">Đã thanh toán</span>
+                            <span th:if="${order.paymentStatus.name() == 'FAILED'}" class="badge bg-danger">Thanh toán thất bại</span>
+                            <span th:if="${order.paymentStatus.name() != 'PENDING' and order.paymentStatus.name() != 'PAID' and order.paymentStatus.name() != 'FAILED'}" class="badge bg-secondary">Không xác định</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Information -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Thông tin giao hàng</h5>
+                        <p class="mb-2">
+                            <strong>Người nhận:</strong><br>
+                            <span th:text="${order.shippingName}">John Doe</span>
+                        </p>
+                        <p class="mb-2">
+                            <strong>Số điện thoại:</strong><br>
+                            <span th:text="${order.shippingPhone}">0123456789</span>
+                        </p>
+                        <p class="mb-0">
+                            <strong>Địa chỉ:</strong><br>
+                            <span th:text="${order.shippingAddress}">123 Street, City</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Order Total -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Tổng đơn hàng</h5>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Tạm tính:</span>
+                            <span th:text="${#numbers.formatDecimal(order.totalAmount - 20000, 0, 'COMMA', 0, 'POINT')}">0</span>đ
+                        </div>
+                        <div th:if="${order.discountAmount != null and order.discountAmount > 0}" class="d-flex justify-content-between mb-3">
+                            <span>Giảm giá:</span>
+                            <span class="text-success">-<span th:text="${#numbers.formatDecimal(order.discountAmount, 0, 'COMMA', 0, 'POINT')}">0</span>đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Phí vận chuyển:</span>
+                            <span>20,000đ</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong>Tổng cộng:</strong>
+                            <strong class="text-primary" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')}">0đ</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="layout/footer :: footer"></div>
+</body>
+</html> 

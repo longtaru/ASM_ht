@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/header :: head"></head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="layout/header :: navbar"></div>
+    
+    <div class="container py-5">
+        <!-- Page Title -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="mb-3">Chi tiết đơn hàng #<span th:text="${order.id}">123</span></h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/orders}">Đơn hàng</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Chi tiết đơn hàng</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Order Information -->
+            <div class="col-lg-8">
+                <!-- Payment Status Alert -->
+                <div class="alert alert-success mb-4" th:if="${paymentSuccess}">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Thanh toán thành công! Cảm ơn bạn đã đặt hàng.
+                </div>
+
+                <!-- Order Status -->
+<!--                <div class="card mb-4">-->
+<!--                    <div class="card-body">-->
+<!--                        <h5 class="card-title">Trạng thái đơn hàng</h5>-->
+<!--                        <div class="d-flex justify-content-between align-items-center mt-3">-->
+<!--                            <div class="text-center flex-fill">-->
+<!--                                <i class="fas fa-clipboard-check fa-2x mb-2" -->
+<!--                                   th:class="${order.status == T(com.perfumeshop.entity.Order.OrderStatus).PENDING ? 'text-primary' : 'text-muted'}"></i>-->
+<!--                                <p class="mb-0">Chờ xác nhận</p>-->
+<!--                            </div>-->
+<!--                            <div class="text-center flex-fill">-->
+<!--                                <i class="fas fa-box fa-2x mb-2" -->
+<!--                                   th:class="${order.status == T(com.perfumeshop.entity.Order.OrderStatus).CONFIRMED ? 'text-primary' : 'text-muted'}"></i>-->
+<!--                                <p class="mb-0">Đã xác nhận</p>-->
+<!--                            </div>-->
+<!--                            <div class="text-center flex-fill">-->
+<!--                                <i class="fas fa-shipping-fast fa-2x mb-2" -->
+<!--                                   th:class="${order.status == T(com.perfumeshop.entity.Order.OrderStatus).SHIPPING ? 'text-primary' : 'text-muted'}"></i>-->
+<!--                                <p class="mb-0">Đang giao</p>-->
+<!--                            </div>-->
+<!--                            <div class="text-center flex-fill">-->
+<!--                                <i class="fas fa-check-circle fa-2x mb-2" -->
+<!--                                   th:class="${order.status == T(com.perfumeshop.entity.Order.OrderStatus).DELIVERED ? 'text-primary' : 'text-muted'}"></i>-->
+<!--                                <p class="mb-0">Đã giao</p>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </div>-->
+
+                <!-- Order Items -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Sản phẩm</h5>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-end">Đơn giá</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${order.orderItems}">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img th:src="@{'/uploads/' + ${item.productImage}}" 
+                                                     class="img-fluid rounded" 
+                                                     style="width: 64px; height: 64px; object-fit: cover;"
+                                                     th:alt="${item.productName}">
+                                                <div class="ms-3">
+                                                    <h6 class="mb-0">
+                                                        <a th:href="@{/products/{id}(id=${item.productId})}" 
+                                                           class="text-decoration-none text-dark"
+                                                           th:text="${item.productName}">Product name</a>
+                                                    </h6>
+                                                    <small class="text-muted" th:text="${item.productCategoryName}">Category</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center" th:text="${item.quantity}">1</td>
+                                        <td class="text-end">
+                                            <span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">0</span>đ
+                                        </td>
+                                        <td class="text-end">
+                                            <span th:text="${#numbers.formatDecimal(item.subTotal, 0, 'COMMA', 0, 'POINT')}">0</span>đ
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>  
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <!-- Order Total -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Tổng đơn hàng</h5>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Tạm tính:</span>
+                            <span th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')}">0</span>đ
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Phí vận chuyển:</span>
+                            <span>Miễn phí</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong>Tổng cộng:</strong>
+                            <strong class="text-primary" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')}">0đ</strong>
+                        </div>
+
+                        <div class="mt-4">
+                            <a href="/perfume-shop/orders" class="btn btn-primary w-100 mb-2">
+                                <i class="fas fa-list me-2"></i>Xem đơn hàng của tôi
+                            </a>
+                            <a href="/perfume-shop/" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-shopping-cart me-2"></i>Tiếp tục mua sắm
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="layout/footer :: footer"></div>
+</body>
+</html> 

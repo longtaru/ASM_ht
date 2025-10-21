@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/header :: head"></head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <div th:replace="layout/header :: navbar"></div>
+    
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-sm">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <h2 class="mb-3">Đăng nhập</h2>
+                            <p class="text-muted">Chào mừng bạn quay trở lại!</p>
+                        </div>
+
+                        <!-- Alert Messages -->
+                        <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                            Email hoặc mật khẩu không chính xác, hoặc tài khoản chưa được xác thực. Vui lòng kiểm tra email để xác thực tài khoản.
+                        </div>
+                        <div th:if="${param.block}" class="alert alert-danger" role="alert">
+                            Tài Khoản Của Bạn Đã Bị Khóa
+                        </div>
+                        <div th:if="${param.logout}" class="alert alert-success" role="alert">
+                            Bạn đã đăng xuất thành công
+                        </div>
+                        <div th:if="${param.registered}" class="alert alert-success" role="alert">
+                            Đăng ký thành công! Vui lòng kiểm tra email để xác thực tài khoản trước khi đăng nhập.
+                        </div>
+
+                        <!-- Login Form -->
+                        <form th:action="@{/auth/login}" method="post">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="username" name="username" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Mật khẩu</label>
+                                <input type="password" class="form-control" id="password" name="password" required>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="remember-me" name="remember-me">
+                                <label class="form-check-label" for="remember-me">Ghi nhớ đăng nhập</label>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">Đăng nhập</button>
+                            </div>
+                        </form>
+
+                        <!-- Additional Links -->
+                        <div class="text-center mt-4">
+                            <p class="mb-2">
+                                <a th:href="@{/auth/forgot-password}" class="text-decoration-none">
+                                    Quên mật khẩu?
+                                </a>
+                            </p>
+                            <p class="mb-0">
+                                Chưa có tài khoản? 
+                                <a th:href="@{/auth/register}" class="text-decoration-none">
+                                    Đăng ký ngay
+                                </a>
+                            </p>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="layout/footer :: footer"></div>
+</body>
+</html> 

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/header :: head"></head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="layout/header :: navbar"></div>
+    
+    <div class="container py-5">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/products}">Sản phẩm</a></li>
+                <li class="breadcrumb-item">
+                    <a th:href="@{/products(category=${product.categoryId})}" 
+                       th:text="${product.categoryName}">Category</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${product.name}">Product name</li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <!-- Product Image -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <img th:src="@{'/uploads/' + ${product.imageUrl}}"
+                         class="card-img-top product-detail-image"
+                         th:alt="${product.name}">
+                </div>
+            </div>
+
+                        <!-- Product Info -->
+            <div class="col-md-6 mb-4">
+                <h1 class="mb-3" th:text="${product.name}">Product name</h1>
+                
+                <div class="mb-3">
+                    <span class="h3 text-primary">
+                        [[${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')}]] VNĐ
+                    </span>
+                </div>
+
+                <p class="text-muted mb-4" th:text="${product.description}">Description</p>
+
+                <div class="mb-4">
+                    <h5>Thông tin sản phẩm:</h5>
+                    <ul class="list-unstyled">
+                        <li><strong>Danh mục:</strong> 
+                            <a th:href="@{/products(category=${product.categoryId})}" 
+                               th:text="${product.categoryName}">Category</a>
+                        </li>
+                        <li><strong>Tình trạng:</strong> 
+                            <span th:if="${product.stock > 0}" class="text-success">Còn hàng</span>
+                            <span th:if="${product.stock <= 0}" class="text-danger">Hết hàng</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Add to Cart Form -->
+                <form th:if="${product.stock > 0}" class="mb-4" id="addToCartForm">
+                    <div class="row g-3">
+                        <div class="col-auto">
+                            <label for="quantity" class="form-label">Số lượng:</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" 
+                                   value="1" min="1" th:max="${product.stock}">
+                        </div>
+                        <div class="col-auto d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary add-to-cart" 
+                                    th:data-product-id="${product.id}">
+                                <i class="fas fa-shopping-cart"></i> Thêm vào giỏ
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Out of Stock Message -->
+                <div th:if="${product.stock <= 0}" class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i> Sản phẩm hiện đang hết hàng
+                </div>
+
+                <!-- Share Buttons -->
+                <div class="mt-4">
+                    <h5>Chia sẻ:</h5>
+                    <a href="#" class="btn btn-outline-primary me-2">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="btn btn-outline-info me-2">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="btn btn-outline-danger">
+                        <i class="fab fa-pinterest"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Description -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Mô tả sản phẩm</h5>
+                    </div>
+                    <div class="card-body">
+                        <p th:text="${product.description}">Description</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div th:replace="layout/footer :: footer"></div>
+
+    <!-- Toast for notifications -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="notificationToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <strong class="me-auto">Thông báo</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body"></div>
+        </div>
+    </div>
+
+    <!-- Add to Cart Script -->
+    <script th:inline="javascript">
+        $(document).ready(function() {
+            const contextPath = /*[[@{/}]]*/ '';
+            const toast = new bootstrap.Toast(document.getElementById('notificationToast'));
+            
+            const showNotification = (message, isError = false) => {
+                const toastEl = $('#notificationToast');
+                toastEl.find('.toast-body').text(message);
+                if (isError) {
+                    toastEl.addClass('bg-danger text-white');
+                } else {
+                    toastEl.removeClass('bg-danger text-white');
+                }
+                toast.show();
+            };
+
+            $('#addToCartForm').on('submit', function(e) {
+                e.preventDefault();
+                const productId = $('.add-to-cart').data('product-id');
+                const quantity = $('#quantity').val();
+
+                $.ajax({
+                    url: contextPath + 'api/cart/add',
+                    method: 'POST',
+                    data: {
+                        productId: productId,
+                        quantity: quantity
+                    },
+                    success: function(response) {
+                        // Update cart count in header
+                        $('.cart-count').text(response.cartItemCount);
+                        showNotification(response.message || 'Sản phẩm đã được thêm vào giỏ hàng!');
+                    },
+                    error: function(xhr) {
+                        let errorMessage = 'Có lỗi xảy ra. Vui lòng thử lại!';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        } else if (xhr.status === 401) {
+                            errorMessage = 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!';
+                            // Redirect to login page after a short delay
+                            setTimeout(() => {
+                                window.location.href = contextPath + 'login?redirect=' + encodeURIComponent(window.location.pathname);
+                            }, 2000);
+                        }
+                        showNotification(errorMessage, true);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+<style>
+    .product-detail-image {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+}
+
+</style>
+</html> 

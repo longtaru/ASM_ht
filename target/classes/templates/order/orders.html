@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/header :: head">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
+</head>
+
+
+
+<body>
+    <!-- Navigation -->
+    <div th:replace="layout/header :: navbar"></div>
+
+    <div class="container py-5">
+        <!-- Page Title -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="mb-3">Đơn hàng của tôi</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Đơn hàng</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+
+        <!-- Orders List -->
+        <div th:if="${not #lists.isEmpty(orders.content)}" class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Mã đơn hàng</th>
+                                        <th>Ngày đặt</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thanh toán</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="order : ${orders.content}">
+                                        <td>
+                                            <a th:href="@{/orders/{id}(id=${order.id})}"
+                                               class="text-decoration-none"
+                                               th:text="${'#' + order.id}">
+                                                #123
+                                            </a>
+                                        </td>
+                                        <td th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">
+                                            01/01/2024 12:00
+                                        </td>
+                                        <td>
+                                            <span th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')}">0</span>đ
+                                        </td>
+                                        <td>
+                                            <span th:switch="${order.status.name()}">
+                                                <span th:case="PENDING" class="badge bg-warning">Chờ xác nhận</span>
+                                                <span th:case="CONFIRMED" class="badge bg-info">Đã xác nhận</span>
+                                                <span th:case="SHIPPING" class="badge bg-primary">Đang giao</span>
+                                                <span th:case="DELIVERED" class="badge bg-success">Đã giao</span>
+                                                <span th:case="CANCELLED" class="badge bg-danger">Đã hủy</span>
+                                                <span th:case="*" class="badge bg-secondary">Không xác định</span>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span th:switch="${order.paymentStatus.name()}">
+                                                <span th:case="PENDING" class="badge bg-warning">Chưa thanh toán</span>
+                                                <span th:case="PAID" class="badge bg-success">Đã thanh toán</span>
+                                                <span th:case="FAILED" class="badge bg-danger">Thanh toán thất bại</span>
+                                                <span th:case="*" class="badge bg-secondary">Không xác định</span>
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a th:href="@{/orders/{id}(id=${order.id})}"
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye me-1"></i>Chi tiết
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                    th:onclick="'cancelOrder(' + ${order.id} + ')'"
+                                                    th:if="${order.paymentStatus.name() == 'PENDING' and order.status.name() == 'PENDING'}">
+                                                <i class="fas fa-times me-1"></i>Hủy
+                                            </button>
+
+
+
+
+
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div th:if="${orders.totalPages > 1}" class="d-flex justify-content-center mt-4">
+                            <nav>
+                                <ul class="pagination">
+                                    <li class="page-item" th:classappend="${orders.first ? 'disabled' : ''}">
+                                        <a class="page-link" th:href="@{/orders(page=${orders.number - 1}, keyword=${keyword}, status=${selectedStatus}, paymentStatus=${selectedPaymentStatus}, paymentMethod=${selectedPaymentMethod})}">&laquo;</a>
+                                    </li>
+                                    <li class="page-item" th:each="i : ${#numbers.sequence(0, orders.totalPages - 1)}"
+                                        th:classappend="${i == orders.number ? 'active' : ''}">
+                                        <a class="page-link" th:href="@{/orders(page=${i}, keyword=${keyword}, status=${selectedStatus}, paymentStatus=${selectedPaymentStatus}, paymentMethod=${selectedPaymentMethod})}" th:text="${i + 1}">1</a>
+                                    </li>
+                                    <li class="page-item" th:classappend="${orders.last ? 'disabled' : ''}">
+                                        <a class="page-link" th:href="@{/orders(page=${orders.number + 1}, keyword=${keyword}, status=${selectedStatus}, paymentStatus=${selectedPaymentStatus}, paymentMethod=${selectedPaymentMethod})}">&raquo;</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(orders.content)}" class="text-center py-5">
+            <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+            <h4>Không tìm thấy đơn hàng nào</h4>
+            <p class="text-muted">Thử thay đổi điều kiện tìm kiếm hoặc bắt đầu mua sắm</p>
+            <a th:href="@{/products}" class="btn btn-primary mt-3">
+                <i class="fas fa-shopping-bag me-2"></i>Mua sắm ngay
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="layout/footer :: footer"></div>
+
+    <!-- Cancel Order Script -->
+    <script>
+        function cancelOrder(orderId) {
+            if (!confirm("Bạn có chắc chắn muốn hủy đơn hàng #" + orderId + " không?")) return;
+
+            const token = document.querySelector('meta[name="_csrf"]')?.content;
+            const header = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+            // Lấy context path từ window.location
+            const contextPath = window.location.pathname.split('/')[1] ? '/' + window.location.pathname.split('/')[1] : '';
+            const url = contextPath + '/orders/' + orderId + '/cancel';
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    ...(token && header ? { [header]: token } : {})
+                },
+                body: new URLSearchParams({ reason: 'Khách hàng hủy đơn hàng' })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+
+                    // Cập nhật trực tiếp trạng thái trên giao diện
+                    const row = document.querySelector(`button[onclick="cancelOrder(${orderId})"]`).closest('tr');
+
+                    // Cập nhật trạng thái đơn hàng
+                    const statusTd = row.querySelector('td:nth-child(4) span');
+                    statusTd.className = 'badge bg-danger';
+                    statusTd.textContent = 'Đã hủy';
+
+                    // Ẩn nút Hủy
+                    const btnCancel = row.querySelector('button');
+                    if (btnCancel) btnCancel.style.display = 'none';
+
+                } else {
+                    alert("Lỗi: " + data.message);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Có lỗi xảy ra. Vui lòng thử lại!");
+            });
+        }
+    </script>
+
+
+
+
+</body>
+</html>

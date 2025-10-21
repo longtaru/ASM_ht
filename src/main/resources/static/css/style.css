@@ -1,0 +1,129 @@
+/* Hero Section */
+.carousel-item {
+    height: 500px;
+}
+
+.carousel-item img {
+    height: 500px;
+    object-fit: cover;
+}
+
+.carousel-caption {
+    background: rgba(0, 0, 0, 0.5);
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* Featured Categories */
+.featured-categories .card {
+    transition: transform 0.3s;
+}
+
+.featured-categories .card:hover {
+    transform: translateY(-5px);
+}
+
+/* Best Sellers */
+.best-sellers .card {
+    transition: transform 0.3s;
+}
+
+.best-sellers .card:hover {
+    transform: translateY(-5px);
+}
+
+.best-sellers .card-img-top {
+    height: 200px;
+    object-fit: cover;
+}
+
+/* Latest Blogs */
+.latest-blogs .card-img-top {
+    height: 200px;
+    object-fit: cover;
+}
+
+/* Features */
+.features i {
+    transition: transform 0.3s;
+}
+
+.features i:hover {
+    transform: scale(1.2);
+}
+
+/* Footer */
+.footer {
+    margin-top: 0 !important;
+}
+
+.social-links a {
+    transition: color 0.3s;
+}
+
+.social-links a:hover {
+    color: #0d6efd !important;
+}
+
+/* Cart Badge */
+.cart-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: translate(50%, -50%);
+}
+
+/* Product Card */
+.card {
+    border: none;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.card-footer {
+    background: transparent;
+}
+
+/* Buttons */
+.btn-outline-primary:hover {
+    transform: translateY(-2px);
+    transition: transform 0.3s;
+}
+
+/* Navigation */
+.navbar {
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.navbar-brand img {
+    height: 40px;
+    width: auto;
+    transition: transform 0.3s;
+}
+
+.navbar-brand img:hover {
+    transform: scale(1.1);
+}
+
+/* Placeholder styles for missing images */
+.carousel-item:not(:has(img)),
+.card:not(:has(img)),
+.navbar-brand:not(:has(img)) {
+    background-color: #f8f9fa;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.carousel-item:not(:has(img))::before,
+.card:not(:has(img))::before,
+.navbar-brand:not(:has(img))::before {
+    content: "Image placeholder";
+    color: #6c757d;
+    font-style: italic;
+}
+
+.card-img-top {
+    height: 200px;
+    object-fit: cover;
+} 

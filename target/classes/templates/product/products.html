@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/header :: head"></head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="layout/header :: navbar"></div>
+    
+    <div class="container py-5">
+        <!-- Page Title -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1 class="mb-3" th:text="${category != null ? category.name : 'Tất cả sản phẩm'}">
+                    Tất cả sản phẩm
+                </h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+                        <li class="breadcrumb-item active" aria-current="page" 
+                            th:text="${category != null ? category.name : 'Sản phẩm'}">Sản phẩm</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="col-md-4">
+                <form class="d-flex" th:action="@{/products/search}" method="get">
+                    <input class="form-control me-2" type="search" placeholder="Tìm kiếm sản phẩm..." 
+                           name="keyword" th:value="${param.keyword}">
+                    <button class="btn btn-outline-primary" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Sidebar Filters -->
+            <div class="col-md-3">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Danh mục</h5>
+                        <div class="list-group">
+                            <a th:href="@{/products(
+                                keyword=${param.keyword},
+                                minPrice=${param.minPrice},
+                                maxPrice=${param.maxPrice},
+                                sort=${param.sort})}"
+                               class="list-group-item list-group-item-action"
+                               th:classappend="${selectedCategory == null ? 'active' : ''}">
+                                Tất cả
+                            </a>
+                            <a th:each="cat : ${categories}" 
+                               th:href="@{/products(
+                                   category=${cat.id},
+                                   keyword=${param.keyword},
+                                   minPrice=${param.minPrice},
+                                   maxPrice=${param.maxPrice},
+                                   sort=${param.sort})}"
+                               class="list-group-item list-group-item-action"
+                               th:classappend="${selectedCategory != null && selectedCategory == cat.id ? 'active' : ''}"
+                               th:text="${cat.name}">Category name</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Giá (VNĐ)</h5>
+                        <form th:action="@{/products}" method="get" id="priceFilterForm">
+                            <!-- Preserve other parameters -->
+                            <input type="hidden" name="category" th:value="${selectedCategory}">
+                            <input type="hidden" name="keyword" th:value="${keyword}">
+                            <input type="hidden" name="sort" th:value="${selectedSort}">
+                            
+                            <div class="mb-3">
+                                <label for="minPrice" class="form-label">Từ</label>
+                                <input type="number" class="form-control" id="minPrice" name="minPrice"
+                                       th:value="${minPrice}" min="0" step="1000">
+                            </div>
+                            <div class="mb-3">
+                                <label for="maxPrice" class="form-label">Đến</label>
+                                <input type="number" class="form-control" id="maxPrice" name="maxPrice"
+                                       th:value="${maxPrice}" min="0" step="1000">
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">Lọc giá</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="clearPriceFilter()">
+                                    Xóa bộ lọc
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <script th:inline="javascript">
+                    function clearPriceFilter() {
+                        window.location.href = /*[[@{/products}]]*/ '/products';
+                    }
+                </script>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Sắp xếp</h5>
+                        <div class="list-group">
+                            <a th:href="@{/products(
+                                sort='newest',
+                                category=${selectedCategory},
+                                keyword=${keyword},
+                                minPrice=${minPrice},
+                                maxPrice=${maxPrice})}" 
+                               class="list-group-item list-group-item-action"
+                               th:classappend="${selectedSort == 'newest' ? 'active' : ''}">
+                                Mới nhất
+                            </a>
+                            <a th:href="@{/products(
+                                sort='price_asc',
+                                category=${selectedCategory},
+                                keyword=${keyword},
+                                minPrice=${minPrice},
+                                maxPrice=${maxPrice})}" 
+                               class="list-group-item list-group-item-action"
+                               th:classappend="${selectedSort == 'price_asc' ? 'active' : ''}">
+                                Giá tăng dần
+                            </a>
+                            <a th:href="@{/products(
+                                sort='price_desc',
+                                category=${selectedCategory},
+                                keyword=${keyword},
+                                minPrice=${minPrice},
+                                maxPrice=${maxPrice})}" 
+                               class="list-group-item list-group-item-action"
+                               th:classappend="${selectedSort == 'price_desc' ? 'active' : ''}">
+                                Giá giảm dần
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="col-md-9">
+                <div class="row">
+                    <!-- Empty State -->
+                    <div th:if="${#lists.isEmpty(products)}" class="col-12 text-center py-5">
+                        <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+                        <h4>Không tìm thấy sản phẩm nào</h4>
+                        <p class="text-muted">Vui lòng thử lại với các tiêu chí tìm kiếm khác</p>
+                        <a th:href="@{/products}" class="btn btn-primary mt-3">Xem tất cả sản phẩm</a>
+                    </div>
+
+                    <!-- Product Cards -->
+                    <div th:each="product : ${products}" class="col-md-4 mb-4">
+                        <div class="card h-100">
+                            <div class="position-relative">
+                                <img th:if="${product.imageUrl}" th:src="@{'/uploads/' + ${product.imageUrl}}"
+                                     class="card-img-top" th:alt="${product.name}">
+                                <img th:unless="${product.imageUrl}" th:src="@{/images/no-image.png}"
+                                     class="card-img-top" alt="No image">
+                                <span th:if="${product.newArrival}" class="badge bg-success position-absolute top-0 start-0 m-2">
+                                    Mới
+                                </span>
+                                <span th:if="${product.bestSeller}" class="badge bg-danger position-absolute top-0 end-0 m-2">
+                                    Bán chạy
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title" th:text="${product.name}">Product name</h5>
+                                <p class="card-text text-muted" 
+                                   th:text="${#strings.length(product.description) > 100 ? 
+                                            #strings.substring(product.description, 0, 97) + '...' : 
+                                            product.description}">Description</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="text-primary fw-bold" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT') + ' VNĐ'}">
+                                            0 VNĐ
+                                        </span>
+                                    </div>
+                                    <span th:if="${product.stock <= 0}" class="badge bg-danger">Hết hàng</span>
+                                    <span th:if="${product.stock > 0 && product.stock <= 5}" class="badge bg-warning text-dark">
+                                        Sắp hết hàng
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white border-top-0">
+                                <div class="d-grid gap-2">
+                                    <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-outline-primary">
+                                        Chi tiết
+                                    </a>
+                                    <button th:if="${product.stock > 0}" class="btn btn-primary add-to-cart"
+                                            th:data-product-id="${product.id}">
+                                        <i class="fas fa-shopping-cart"></i> Thêm vào giỏ
+                                    </button>
+                                    <button th:if="${product.stock <= 0}" class="btn btn-secondary" disabled>
+                                        <i class="fas fa-shopping-cart"></i> Hết hàng
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <nav th:if="${totalPages > 1}" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                            <a class="page-link" th:href="@{/products(
+                                page=${currentPage - 1},
+                                category=${selectedCategory},
+                                keyword=${keyword},
+                                minPrice=${minPrice},
+                                maxPrice=${maxPrice},
+                                sort=${selectedSort})}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                            th:classappend="${currentPage == i ? 'active' : ''}">
+                            <a class="page-link" th:href="@{/products(
+                                page=${i},
+                                category=${selectedCategory},
+                                keyword=${keyword},
+                                minPrice=${minPrice},
+                                maxPrice=${maxPrice},
+                                sort=${selectedSort})}" th:text="${i + 1}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                            <a class="page-link" th:href="@{/products(
+                                page=${currentPage + 1},
+                                category=${selectedCategory},
+                                keyword=${keyword},
+                                minPrice=${minPrice},
+                                maxPrice=${maxPrice},
+                                sort=${selectedSort})}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <style>
+        .product-image {
+    height: 250px;              /* Chiều cao cố định */
+    width: 100%;                /* Full chiều ngang */
+    object-fit: contain;        /* Giữ đúng tỉ lệ, không cắt ảnh */
+    background-color: #f8f9fa;  /* Màu nền nhạt khi ảnh nhỏ hơn khung */
+    padding: 5px;               /* Cho ảnh có khoảng cách đẹp hơn */
+}
+
+    </style>
+    
+    <!-- Footer -->
+    <div th:replace="layout/footer :: footer"></div>
+    <script th:inline="javascript">
+        $(document).ready(function() {
+            const contextPath = /*[[@{/}]]*/ '';
+            const toast = new bootstrap.Toast(document.getElementById('notificationToast'));
+
+            // Page transition on link clicks
+            $('a[href^="/"]').not('[href="#"]').click(function(e) {
+                e.preventDefault();
+                const href = $(this).attr('href');
+                $('body').addClass('page-transition-exit');
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 400);
+            });
+
+            // Confetti effect
+            function triggerConfetti() {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#FF8A8A', '#FFD1DC', '#FFE4E1', '#FFF5F5'],
+                    shapes: ['circle', 'square'],
+                    scalar: 1.2
+                });
+            }
+
+            const showNotification = (message, isError = false) => {
+                const toastEl = $('#notificationToast');
+                toastEl.find('.toast-body').text(message);
+                if (isError) {
+                    toastEl.addClass('bg-danger text-white');
+                } else {
+                    toastEl.removeClass('bg-danger text-white');
+                    triggerConfetti(); // Trigger confetti on success
+                }
+                toast.show();
+            };
+
+            $('.add-to-cart').click(function() {
+                const productId = $(this).data('product-id');
+
+                $.ajax({
+                    url: contextPath + 'api/cart/add',
+                    method: 'POST',
+                    data: {
+                        productId: productId,
+                        quantity: 1
+                    },
+                    success: function(response) {
+                        $('.cart-count').text(response.cartItemCount);
+                        showNotification(response.message || 'Sản phẩm đã được thêm vào giỏ hàng!');
+                    },
+                    error: function(xhr) {
+                        let errorMessage = 'Có lỗi xảy ra. Vui lòng thử lại!';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        } else if (xhr.status === 401) {
+                            errorMessage = 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!';
+                            setTimeout(() => {
+                                window.location.href = contextPath + 'auth/login?redirect=' + encodeURIComponent(window.location.pathname);
+                            }, 2000);
+                        }
+                        showNotification(errorMessage, true);
+                    }
+                });
+            });
+
+            function clearPriceFilter() {
+                $('#minPrice').val('');
+                $('#maxPrice').val('');
+                $('#priceFilterForm').submit();
+            }
+        });
+    </script>
+    <!-- Add to Cart Script -->
+<!--    <script th:inline="javascript">-->
+<!--        $(document).ready(function() {-->
+<!--            $('.add-to-cart').click(function() {-->
+<!--                var productId = $(this).data('product-id');-->
+<!--                $.post('/api/cart/add', {-->
+<!--                    productId: productId,-->
+<!--                    quantity: 1-->
+<!--                })-->
+<!--                .done(function(response) {-->
+<!--                    // Update cart count-->
+<!--                    $('.cart-count').text(response.cartItemCount);-->
+<!--                    // Show success message-->
+<!--                    alert('Sản phẩm đã được thêm vào giỏ hàng!');-->
+<!--                })-->
+<!--                .fail(function(error) {-->
+<!--                    alert('Có lỗi xảy ra. Vui lòng thử lại!');-->
+<!--                });-->
+<!--            });-->
+<!--        });-->
+
+<!--        function clearPriceFilter() {-->
+<!--            $('#minPrice').val('');-->
+<!--            $('#maxPrice').val('');-->
+<!--            $('#priceFilterForm').submit();-->
+<!--        }-->
+<!--    </script>-->
+</body>
+</html> 

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <footer th:fragment="footer" class="bg-light py-5 mt-5">
+        <div class="container">
+            <div class="row">
+                <!-- About Us -->
+                <div class="col-md-4 mb-4">
+                    <h5 class="mb-3">Về chúng tôi</h5>
+                    <p class="text-muted">
+                        Man Store tự hào mang đến cho bạn những sản phẩm  chất lượng cao,
+                        được làm từ nguyên liệu tự nhiên và công thức độc đáo.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="text-dark me-3"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-dark me-3"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-dark me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-dark"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div class="col-md-4 mb-4">
+                    <h5 class="mb-3">Liên kết nhanh</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <a th:href="@{/about}" class="text-muted text-decoration-none">Giới thiệu</a>
+                        </li>
+                        <li class="mb-2">
+                            <a th:href="@{/products}" class="text-muted text-decoration-none">Sản phẩm</a>
+                        </li>
+                        <li class="mb-2">
+                            <a th:href="@{/blogs}" class="text-muted text-decoration-none">Blog</a>
+                        </li>
+                        <li class="mb-2">
+                            <a th:href="@{/contact}" class="text-muted text-decoration-none">Liên hệ</a>
+                        </li>
+                        <li class="mb-2">
+                            <a th:href="@{/terms}" class="text-muted text-decoration-none">Điều khoản sử dụng</a>
+                        </li>
+                        <li>
+                            <a th:href="@{/privacy}" class="text-muted text-decoration-none">Chính sách bảo mật</a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Contact Info -->
+                <div class="col-md-4">
+                    <h5 class="mb-3">Thông tin liên hệ</h5>
+                    <ul class="list-unstyled text-muted">
+                        <li class="mb-2">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            123 Đường ABC, Quận XYZ, TP.HCM
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-phone me-2"></i>
+                            (84) 123-456-789
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-envelope me-2"></i>
+                            contact@manstore.com
+                        </li>
+                        <li>
+                            <i class="fas fa-clock me-2"></i>
+                            Thứ 2 - Chủ nhật: 7:00 - 22:00
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <!-- Copyright -->
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="text-muted mb-0">
+                        &copy; 2025 Perfume Shop. All rights reserved.
+                    </p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <img th:src="@{'/uploads/method1.png'}" class="me-2" th:alt="me-2">
+                    <img th:src="@{'/uploads/method2.png'}" class="me-2" th:alt="me-2">
+                    <img th:src="@{'/uploads/method1.png'}" th:alt="me-2">
+
+<!--                    <img src="@{'/uploads/method1.png'}" alt="Payment Methods" class="me-2">-->
+<!--                    <img src="@{'/uploads/method2.png'}" alt="Payment Methods" class="me-2">-->
+<!--                    <img src="@{'/uploads/method1.png'}" alt="Payment Methods">-->
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html> 

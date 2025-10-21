@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/header :: head"></head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <div th:replace="layout/header :: navbar"></div>
+    
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-sm">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <h2 class="mb-3">Đăng ký tài khoản</h2>
+                            <p class="text-muted">Tạo tài khoản để mua sắm dễ dàng hơn</p>
+                        </div>
+
+                        <!-- Alert Messages -->
+                        <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                            <span th:text="${param.error}">Error message</span>
+                        </div>
+                        <div th:if="${param.success}" class="alert alert-success" role="alert">
+                            Đăng ký thành công! Vui lòng kiểm tra email để xác thực tài khoản.
+                        </div>
+
+                        <!-- Registration Form -->
+                        <form th:action="@{/auth/register}" method="post" th:object="${signUpRequest}">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Họ và tên</label>
+                                <input type="text" class="form-control" id="name" th:field="*{name}" required
+                                       minlength="3" maxlength="50">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                                     th:errors="*{name}">Name error</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" th:field="*{email}" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+                                     th:errors="*{email}">Email error</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Số điện thoại</label>
+                                <input type="tel" class="form-control" id="phone" th:field="*{phone}" required
+                                       pattern="[0-9]{10}">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}"
+                                     th:errors="*{phone}">Phone error</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Địa chỉ</label>
+                                <textarea class="form-control" id="address" th:field="*{address}" rows="2"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Mật khẩu</label>
+                                <input type="password" class="form-control" id="password" th:field="*{password}" required
+                                       minlength="6">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}"
+                                     th:errors="*{password}">Password error</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="confirmPassword" class="form-label">Xác nhận mật khẩu</label>
+                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
+                                <div class="invalid-feedback">Mật khẩu xác nhận không khớp</div>
+                            </div>
+
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="terms" name="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    Tôi đồng ý với <a href="#" class="text-decoration-none">điều khoản</a> và 
+                                    <a href="#" class="text-decoration-none">chính sách bảo mật</a>
+                                </label>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">Đăng ký</button>
+                            </div>
+                        </form>
+
+                        <!-- Additional Links -->
+                        <div class="text-center mt-4">
+                            <p class="mb-0">
+                                Đã có tài khoản? 
+                                <a th:href="@{/auth/login}" class="text-decoration-none">
+                                    Đăng nhập ngay
+                                </a>
+                            </p>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="layout/footer :: footer"></div>
+
+    <!-- Password Validation Script -->
+    <script>
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            var password = document.getElementById('password');
+            var confirmPassword = this;
+            if (password.value !== confirmPassword.value) {
+                confirmPassword.setCustomValidity('Mật khẩu xác nhận không khớp');
+            } else {
+                confirmPassword.setCustomValidity('');
+            }
+        });
+    </script>
+</body>
+</html> 
